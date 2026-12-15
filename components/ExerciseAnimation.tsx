@@ -5,7 +5,7 @@ import { COLORS } from "../constants/theme";
 import type { BoardItem, ExerciseBoardLayout } from "./exercise-board/boardTypes";
 import {
     getArcPath, getBounceRunPath, getPasseerRunPath, getZigzagRunPath,
-    getArrowHeadPath, renderHalfField, renderTopField,
+    getArrowHeadPath, renderHalfField, renderTopField, renderIndoorField,
 } from "./exercise-board/boardRenderUtils";
 
 type AnimationPlan = { order: string[]; carryingRunIds: string[] };
@@ -166,9 +166,9 @@ export default function ExerciseAnimation({layout, autoplay=false,exerciseId,onC
         playerPositions.set(owner,{x:p.x/100,y:p.y/100});
     });
     return <View style={styles.container}>
-        <View style={styles.field}>
+        <View style={[styles.field, layout.fieldMode === "indoor" && { aspectRatio: 0.5, maxWidth: 420, alignSelf: "center", borderWidth: 5, borderColor: "#397CE5" }]}>
             <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
-                {layout.fieldOrientation==="top"?renderTopField():renderHalfField()}
+                {layout.fieldMode === "indoor" ? renderIndoorField() : layout.fieldOrientation==="top"?renderTopField():renderHalfField()}
                 {(layout.items||[]).filter(item=>["runLine","passLine","guideLine"].includes(item.type)).map(item=>
                     <G key={item.id}>
                         <Path d={linePath(item)} stroke={item.strokeColor||(item.type==="runLine"?"#FFD166":"#6EC6FF")}

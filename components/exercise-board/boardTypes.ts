@@ -1,7 +1,7 @@
 import Ionicons from "@expo/vector-icons/Ionicons";
 import type { View } from "react-native";
 
-export type FieldMode = "half";
+export type FieldMode = "half" | "indoor";
 
 export type ToolType =
     | "select"

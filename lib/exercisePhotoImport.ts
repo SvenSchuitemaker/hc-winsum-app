@@ -84,7 +84,7 @@ export async function uploadExercisePhoto(photo: SelectedExercisePhoto, userId: 
     return data.publicUrl;
 }
 
-export async function analyzeExercisePhoto(photo: SelectedExercisePhoto): Promise<ExercisePhotoAnalysis> {
+export async function analyzeExercisePhoto(photo: SelectedExercisePhoto, fieldMode: ExerciseBoardLayout["fieldMode"] = "half"): Promise<ExercisePhotoAnalysis> {
     if (!supabase) throw new Error("Supabase is niet geladen.");
     // Detect real pixel centers in the ORIGINAL photo. The backend only uses
     // these as position evidence for an existing AI inventory item.
@@ -93,7 +93,7 @@ export async function analyzeExercisePhoto(photo: SelectedExercisePhoto): Promis
         detectPlayerCenters(photo),
     ]);
     const { data, error } = await supabase.functions.invoke("analyze-exercise-photo", {
-        body: { mimeType: photo.mimeType, base64: photo.base64, detectedCones, detectedPlayers },
+        body: { mimeType: photo.mimeType, base64: photo.base64, fieldMode, detectedCones, detectedPlayers },
     });
     if (error) {
         const context = (error as { context?: unknown }).context;
@@ -128,6 +128,7 @@ export async function analyzeExercisePhoto(photo: SelectedExercisePhoto): Promis
         ...analysis,
         board_layout: {
             ...analysis.board_layout,
+            fieldMode,
             items: analysis.board_layout.items.map((item) =>
                 item.type === "player" &&
                 item.shirtColor === "grey" &&

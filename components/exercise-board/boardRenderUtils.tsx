@@ -267,3 +267,18 @@ export function renderTopField() {
         </>
     );
 }
+
+// Full indoor pitch, 20 × 40 m, normalized to the board coordinate system.
+export function renderIndoorField() {
+    return <>
+        <Rect x={0} y={0} width={100} height={100} fill="#C9B454" />
+        <Path d="M 0 0 H 100 M 0 50 H 100 M 0 100 H 100" stroke="#FFFFFF" strokeWidth={0.65} fill="none" />
+        <Path d="M 0 12 Q 8 22.5 42.5 22.5 H 57.5 Q 92 22.5 100 12 M 0 88 Q 8 77.5 42.5 77.5 H 57.5 Q 92 77.5 100 88" stroke="#FFFFFF" strokeWidth={0.65} fill="none" />
+        <Path d="M 0 0 V 100 M 100 0 V 100" stroke="#80512C" strokeWidth={2} fill="none" />
+        <Rect x={42.5} y={0} width={15} height={2} fill="#858585" stroke="#FFFFFF" strokeWidth={0.5} />
+        <Rect x={42.5} y={98} width={15} height={2} fill="#858585" stroke="#FFFFFF" strokeWidth={0.5} />
+        <Circle cx={50} cy={17.5} r={0.65} fill="#FFFFFF" />
+        <Circle cx={50} cy={82.5} r={0.65} fill="#FFFFFF" />
+        <Path d="M 12.5 0 V 3 M 87.5 0 V 3 M 12.5 100 V 97 M 87.5 100 V 97" stroke="#FFFFFF" strokeWidth={0.65} fill="none" />
+    </>;
+}

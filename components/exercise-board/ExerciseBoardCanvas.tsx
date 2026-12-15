@@ -13,8 +13,9 @@ import {
     getZigzagRunPath,
     renderHalfField,
     renderTopField,
+    renderIndoorField,
 } from "./boardRenderUtils";
-import type { BoardItem } from "./boardTypes";
+import type { BoardItem, FieldMode } from "./boardTypes";
 
 type Props = {
     captureTargetRef: React.RefObject<View | null>;
@@ -29,6 +30,7 @@ type Props = {
     boardWidth: number;
     boardHeight: number;
     itemLabels: Record<string, string>;
+    fieldMode?: FieldMode;
     fieldOrientation?: "right" | "top";
     backgroundImageUrl?: string | null;
     backgroundOpacity?: number;
@@ -50,6 +52,7 @@ export default function ExerciseBoardCanvas({
     boardHeight,
     itemLabels,
     backgroundImageUrl,
+    fieldMode = "half",
     fieldOrientation = "right",
     backgroundOpacity = 0.65,
     backgroundCalibration,
@@ -59,7 +62,7 @@ export default function ExerciseBoardCanvas({
         <View ref={captureTargetRef} collapsable={false}>
             <View style={[boardStyle, !isSelectMode && { touchAction: "none" }]} onLayout={onLayout} {...panHandlers}>
                 <Svg width="100%" height="100%" viewBox="0 0 100 100" preserveAspectRatio="none">
-                    {fieldOrientation === "top" ? renderTopField() : renderHalfField()}
+                    {fieldMode === "indoor" ? renderIndoorField() : fieldOrientation === "top" ? renderTopField() : renderHalfField()}
                     {backgroundImageUrl && showBackground && (
                         <G transform={`${backgroundCalibration?.flipHorizontal ? "translate(100 0) scale(-1 1) " : ""}rotate(${backgroundCalibration?.rotation ?? 0} 50 50)`}>
                             <SvgImage
