@@ -52,7 +52,7 @@ export default forwardRef<ExerciseBoardEditorRef, ExerciseBoardEditorProps>(
         const hydratedFromPropsRef = useRef(false);
         const captureTargetRef = useRef<View | null>(null);
 
-        const [fieldMode] = useState<FieldMode>(initialLayoutRef.current.fieldMode);
+        const [fieldMode, setFieldMode] = useState<FieldMode>(initialLayoutRef.current.fieldMode);
         const [fieldOrientation, setFieldOrientation] = useState<"top" | "right">(initialLayoutRef.current.fieldOrientation === "top" ? "top" : "right");
         const [items, setItems] = useState(initialLayoutRef.current.items);
         const [backgroundImageUrl, setBackgroundImageUrl] = useState(initialLayoutRef.current.backgroundImageUrl);
@@ -112,6 +112,7 @@ export default forwardRef<ExerciseBoardEditorRef, ExerciseBoardEditorProps>(
 
             const next = sanitizeLayout(value);
             setItems(next.items);
+            setFieldMode(next.fieldMode);
             setBackgroundImageUrl(next.backgroundImageUrl);
             setFieldOrientation(next.fieldOrientation === "top" ? "top" : "right");
             setBackgroundOpacity(next.backgroundOpacity ?? 0.65);
@@ -189,6 +190,14 @@ export default forwardRef<ExerciseBoardEditorRef, ExerciseBoardEditorProps>(
                 </View>
 
                 <View style={styles.card}>
+                    <Text style={styles.sectionTitle}>Veldtype</Text>
+                    <View style={styles.toolsGrid}>
+                        {(["half", "indoor"] as const).map(mode => (
+                            <Pressable key={mode} onPress={() => setFieldMode(mode)} style={{ padding: 10, borderRadius: 8, borderWidth: 1, borderColor: fieldMode === mode ? COLORS.primaryLight : COLORS.text }}>
+                                <Text style={{ color: fieldMode === mode ? COLORS.primaryLight : COLORS.text }}>{mode === "indoor" ? "Zaalhockey" : "Veldhockey"}</Text>
+                            </Pressable>
+                        ))}
+                    </View>
                     <Text style={styles.sectionTitle}>Tools</Text>
                     <View style={styles.toolsGrid}>
                         {TOOLS.map((tool: ToolOption) => {
@@ -426,7 +435,7 @@ export default forwardRef<ExerciseBoardEditorRef, ExerciseBoardEditorProps>(
                     )}
                     <ExerciseBoardCanvas
                         captureTargetRef={captureTargetRef}
-                        boardStyle={[styles.board, styles.halfBoard]}
+                        boardStyle={[styles.board, styles.halfBoard, fieldMode === "indoor" && { aspectRatio: 0.5, maxWidth: 420, alignSelf: "center", borderWidth: 5, borderColor: "#397CE5" }]}
                         onLayout={handleBoardLayout}
                         panHandlers={boardPanResponder.panHandlers}
                         lineItems={lineItems}
@@ -437,6 +446,7 @@ export default forwardRef<ExerciseBoardEditorRef, ExerciseBoardEditorProps>(
                         boardWidth={boardSize.width}
                         boardHeight={boardSize.height}
                         itemLabels={itemLabels}
+                        fieldMode={fieldMode}
                         fieldOrientation={fieldOrientation}
                         backgroundImageUrl={backgroundImageUrl}
                         backgroundOpacity={backgroundOpacity}

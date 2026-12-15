@@ -135,6 +135,7 @@ export default function NieuweOefeningenScreen() {
             // A new photo must not reuse objects recognized from a previous photo.
             setBoardLayout({
                 ...createEmptyBoardLayout(),
+                fieldMode: boardLayout.fieldMode,
                 backgroundImageUrl: selected.uri,
                 backgroundOpacity: 0.65,
                 backgroundCalibration: {
@@ -250,7 +251,7 @@ export default function NieuweOefeningenScreen() {
                         photo.base64.length < 20 || photo.base64.length > 7_000_000)
                         throw new Error("Ongeldig fotoformaat of groter dan 5 MB.");
                     stage = "Gemini-tekening";
-                    const drawing = await analyzeExercisePhoto(photo);
+                    const drawing = await analyzeExercisePhoto(photo, boardLayout.fieldMode);
                     if (!drawing.board_layout.items.length) throw new Error("Geen tekenobjecten herkend.");
                     let metadata: Record<string, any> = {};
                     stage = "Tekstherkenning";
@@ -312,7 +313,7 @@ export default function NieuweOefeningenScreen() {
             // Both analyses use the same source image: diagram placement and complete
             // trainer-facing exercise metadata are independent of each other.
             const [drawing, metadata] = await Promise.allSettled([
-                analyzeExercisePhoto(importPhoto),
+                analyzeExercisePhoto(importPhoto, boardLayout.fieldMode),
                 supabase.functions.invoke("read-exercise-text", {
                     body: { mimeType: importPhoto.mimeType, base64: importPhoto.base64 },
                 }),
@@ -557,6 +558,10 @@ export default function NieuweOefeningenScreen() {
                 />
 
                 <View style={styles.importBox}>
+                    <Text style={styles.label}>Veldtype voor AI-import</Text>
+                    <View style={styles.importModes}>
+                        {(["half", "indoor"] as const).map(mode => <Pressable key={mode} disabled={analyzing || loading} style={[styles.modeButton, boardLayout.fieldMode === mode && styles.modeSelected]} onPress={() => { setBoardLayout(current => ({...current, fieldMode: mode})); setBoardVersion(version => version + 1); }}><Text style={styles.buttonText}>{mode === "indoor" ? "Zaalhockey" : "Veldhockey"}</Text></Pressable>)}
+                    </View>
                     <Text style={styles.label}>Foto importeren</Text>
                     <Pressable style={styles.importButton} onPress={() => void bulkImportPhotos()} disabled={loading || analyzing}>
                         <Text style={styles.buttonText}>20 afbeeldingen kiezen</Text>

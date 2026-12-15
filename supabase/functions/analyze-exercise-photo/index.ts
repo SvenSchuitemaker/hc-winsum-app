@@ -1053,6 +1053,7 @@ Deno.serve(async (request) => {
     if (profileError || profile?.role !== "super_admin") return json({ error: "Insufficient permissions." }, 403);
 
     const body = await request.json();
+    const fieldMode = body?.fieldMode === "indoor" ? "indoor" : "half";
     const mimeType = String(body?.mimeType || "");
     const base64 = String(body?.base64 || "");
     if (!allowedTypes.has(mimeType) || !/^[A-Za-z0-9+/=]+$/.test(base64) || base64.length > 7_000_000) {
@@ -1069,7 +1070,7 @@ Deno.serve(async (request) => {
         temperature: 0.1,
         response_format: { type: "json_object" },
         messages: [
-          { role: "system", content: `You are an accurate field hockey exercise diagram TRACER, not a diagram designer. Return one JSON object: title, subtitle, explanation, instructions, calibration, items. TITLE QUALITY: Write the title in Dutch using roughly 4-9 natural words that identify THIS drill by its visible hockey action, movement pattern or training goal. Use only details visible in the image or its exercise text. Treat printed names such as "Vereenvoudigde passoefening 9", "Oefening 4" or "Passoefening" as generic source labels; do not copy them or append sequence numbers. Prefer concrete informative titles such as "Passen en doorbewegen in een driehoek" ONLY when that formation truly appears. Do not hallucinate formations, rules, skills or equipment.
+          { role: "system", content: `Selected target: ${fieldMode === "indoor" ? "full indoor hockey court with two goals, sideboards and halfway line; use the complete court and do not trace its markings as objects" : "half outdoor hockey pitch"}. You are an accurate hockey exercise diagram TRACER, not a diagram designer. Return one JSON object: title, subtitle, explanation, instructions, calibration, items. TITLE QUALITY: Write the title in Dutch using roughly 4-9 natural words that identify THIS drill by its visible hockey action, movement pattern or training goal. Use only details visible in the image or its exercise text. Treat printed names such as "Vereenvoudigde passoefening 9", "Oefening 4" or "Passoefening" as generic source labels; do not copy them or append sequence numbers. Prefer concrete informative titles such as "Passen en doorbewegen in een driehoek" ONLY when that formation truly appears. Do not hallucinate formations, rules, skills or equipment.
 
 GEOMETRY FIRST: calibration={bounds:{left,top,right,bottom},goalEdge,rotation,flipHorizontal,corners?}. corners is OPTIONAL and must be {tl:{x,y},tr:{x,y},br:{x,y},bl:{x,y}} in full ORIGINAL image coordinates, where tl/tr/br/bl are the four corners of the same visible hockey field rectangle in image orientation. Return corners ONLY when all four edges/corners are clearly visible and confidently identified; do not hallucinate corners outside the image. The server will use the four corners for mild perspective/skew compensation and otherwise fall back to bounds. All numbers are fractions of the FULL uploaded image [0,1]. Find the top, right, bottom, left borders of the ACTUAL EXERCISE DIAGRAM. For a photographed coaching-book page, the exercise diagram may be a smaller printed rectangle INSIDE a page containing a title, instructions, numbered paragraphs or other illustrations. Crop tightly to that small diagram rectangle: exclude ALL page headers, paragraphs, page margins, book edges and paper background. Do NOT treat the outer boundary of the photographed book page as a playing field. For full-frame digital green-field diagrams, use the green field boundary instead. Return bounds in normalized ORIGINAL PHOTO coordinates, not coordinates relative to the book diagram. When a clearly bounded printed drill diagram exists, choose that rectangle even if it has white paper instead of green turf. Do not enlarge it to include textual coaching instructions. Only fall back to bounds={left:0,top:0,right:1,bottom:1} when no confidently identifiable exercise diagram rectangle exists. goalEdge must be top/right/bottom/left ONLY when an actual rectangular goal and/or solid shooting circle visibly indicates the attacking end; otherwise unknown. In particular, if the goal is physically at the TOP of the image, goalEdge MUST be "top" even when the picture is taller than wide. rotation is informational; the server computes rotation from goalEdge. Do not mirror by default: flipHorizontal=false except when unmistakably necessary.
 
@@ -2098,7 +2099,7 @@ JSON items: {type,x,y,x2?,y2?,lineStyle?,color?,rotation?,shirtColor?,label?,tex
       subtitle: safeText(parsed.subtitle).slice(0, 300),
       explanation: safeText(parsed.explanation),
       instructions: safeText(parsed.instructions),
-      board_layout: { fieldMode: "half", fieldOrientation: "top", items: uniqueItems },
+      board_layout: { fieldMode, fieldOrientation: "top", items: uniqueItems },
       // Keep source field crop for a pixel-aligned overlay on the editor.
       field_calibration: calibration,
       import_audit: { inventory: inventoryCounts, placed: outputCounts, warnings, lineConnections, coordinateDebug: { shirts: shirtCoords, arrows: arrowCoords, calibration } },

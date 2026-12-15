@@ -58,7 +58,7 @@ export function sanitizeItem(item: BoardItem): BoardItem {
 
 export function sanitizeLayout(value?: ExerciseBoardLayout | null): ExerciseBoardLayout {
     return {
-        fieldMode: "half",
+        fieldMode: value?.fieldMode === "indoor" ? "indoor" : "half",
         fieldOrientation: value?.fieldOrientation === "top" ? "top" : "right",
         items: Array.isArray(value?.items) ? value.items.map(sanitizeItem) : [],
         backgroundCalibration: value?.backgroundCalibration,
